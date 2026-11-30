@@ -6,6 +6,7 @@ class AgentState(TypedDict):
 
     # Solicitação original do usuário
     mensagem_usuario: str
+    intencao: Optional[str]
 
     # Dados identificados durante o processamento
     nome_empresa: Optional[str]

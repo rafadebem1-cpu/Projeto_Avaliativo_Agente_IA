@@ -19,9 +19,8 @@ modelo = ChatGroq(
     temperature=0
 )
 
-from agent.schemas import SolicitacaoCreditos
+from agent.schemas import SolicitacaoAgente
 
-# Configura o modelo para retornar dados estruturados
 modelo_estruturado = modelo.with_structured_output(
-    SolicitacaoCreditos
+    SolicitacaoAgente
 )

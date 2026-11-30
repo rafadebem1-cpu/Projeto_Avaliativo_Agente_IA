@@ -1,20 +1,37 @@
 
+from typing import Literal, Optional
+
 from pydantic import BaseModel, Field
 
 
-class SolicitacaoCreditos(BaseModel):
+class SolicitacaoAgente(BaseModel):
 
-    nome_empresa: str = Field(
-        description="Nome da empresa que receberá os créditos."
+    intencao: Literal[
+        "consultar_assinatura",
+        "adicionar_creditos",
+        "fora_escopo"
+    ] = Field(
+        description=(
+            "Objetivo principal da solicitação do usuário."
+        )
     )
 
-    quantidade_creditos: int = Field(
-        gt=0,
-        le=3000,
-        description="Quantidade de créditos solicitada."
+    nome_empresa: Optional[str] = Field(
+        default=None,
+        description="Nome da empresa mencionada."
     )
 
-    motivo: str = Field(
-        min_length=3,
-        description="Motivo informado para a inclusão dos créditos."
+    quantidade_creditos: Optional[int] = Field(
+    default=None,
+    description=(
+        "Quantidade de créditos solicitada. "
+        "Obrigatória apenas para inclusão."
+    )
+)
+
+    motivo: Optional[str] = Field(
+        default=None,
+        description=(
+            "Motivo da inclusão dos créditos."
+        )
     )

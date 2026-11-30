@@ -1,19 +1,15 @@
-
 from agent.llm import modelo_estruturado
 
+mensagem = (
+    "Adicione 3000 créditos para a Logística Sul "
+    "devido a uma compensação comercial."
+)
 
-mensagem = """
-Preciso adicionar 500 créditos para a empresa Logística Sul,
-devido ao atraso no processo de homologação.
-"""
+print("\n=== TESTE DE EXTRAÇÃO DE DADOS ===")
 
-resultado = modelo_estruturado.invoke(mensagem)
+solicitacao = modelo_estruturado.invoke(mensagem)
 
-print("\n=== DADOS EXTRAÍDOS PELA IA ===")
-
-print("Empresa:", resultado.nome_empresa)
-print("Quantidade:", resultado.quantidade_creditos)
-print("Motivo:", resultado.motivo)
-
-print("\n=== OBJETO COMPLETO ===")
-print(resultado.model_dump())
+print("Intenção:", solicitacao.intencao)
+print("Empresa:", solicitacao.nome_empresa)
+print("Quantidade:", solicitacao.quantidade_creditos)
+print("Motivo:", solicitacao.motivo)

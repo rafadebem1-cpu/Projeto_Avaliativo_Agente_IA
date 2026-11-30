@@ -3,7 +3,13 @@ from agent.graph import grafo
 
 
 estado_inicial = {
-    "mensagem_usuario": "Quero adicionar 500 créditos para a Logística Sul.",
+   "mensagem_usuario": (
+       
+    "Consulte o plano, status e saldo da empresa Alpha."
+
+),
+
+    "intencao": None,
     "nome_empresa": None,
     "empresa_id": None,
     "assinatura_id": None,
@@ -21,3 +27,6 @@ resultado = grafo.invoke(estado_inicial)
 
 print("\n=== RESULTADO DO GRAFO ===")
 print(resultado)
+
+print("\n=== RESPOSTA FINAL DO AGENTE ===")
+print(resultado.get("resposta_final"))
