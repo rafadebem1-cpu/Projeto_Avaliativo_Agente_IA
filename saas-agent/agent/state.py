@@ -1,5 +1,5 @@
 
-from typing import TypedDict, Optional, Any
+from typing import TypedDict, Optional, Any, NotRequired
 
 
 class AgentState(TypedDict):
@@ -21,6 +21,11 @@ class AgentState(TypedDict):
     dados_empresa: Optional[dict[str, Any]]
     dados_assinatura: Optional[dict[str, Any]]
     resultado_operacao: Optional[dict[str, Any]]
+
+    # Informações adicionais de controle
+    status_assinatura: NotRequired[Optional[str]]
+    saldo_atual: NotRequired[Optional[int]]
+    iteracoes: NotRequired[int]
 
     # Controle e resposta
     erro: Optional[str]

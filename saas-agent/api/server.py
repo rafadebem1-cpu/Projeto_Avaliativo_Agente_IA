@@ -55,8 +55,10 @@ def executar_agente(solicitacao: SolicitacaoRequest):
             "dados_empresa": None,
             "dados_assinatura": None,
             "resultado_operacao": None,
+            "iteracoes": 0,
             "erro": None,
             "resposta_final": None
+
         }
 
         # Executa o grafo com limite de iterações
@@ -72,7 +74,7 @@ def executar_agente(solicitacao: SolicitacaoRequest):
             resposta = resultado.get("erro") or "O agente não conseguiu concluir a solicitação."
 
         return RespostaAgent(
-            sucesso=resultado.get("erro") is None,
+            sucesso=bool(resposta) and resultado.get("erro") is None,
             mensagem=resposta,
             dados={
                 "intencao": resultado.get("intencao"),
@@ -80,12 +82,13 @@ def executar_agente(solicitacao: SolicitacaoRequest):
                 "assinatura_id": resultado.get("assinatura_id"),
                 "dados_empresa": resultado.get("dados_empresa"),
                 "dados_assinatura": resultado.get("dados_assinatura"),
-                "resultado_operacao": resultado.get("resultado_operacao")
+                "resultado_operacao": resultado.get("resultado_operacao"),
+                "iteracoes": resultado.get("iteracoes", 0)
             }
         )
 
-    except Exception as erro:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Erro interno ao executar o agente: {str(erro)}"
-        )
+    except Exception:
+         raise HTTPException(
+             status_code=500,
+            detail="Erro interno ao executar o agente. Tente novamente mais tarde."
+    )

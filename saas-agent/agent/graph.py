@@ -89,6 +89,42 @@ def verificar_assinatura(state: AgentState) -> str:
 
 
 # -----------------------------------------
+# CONTROLE DE ITERAÇÕES
+# -----------------------------------------
+
+def executar_com_contador(funcao, state: AgentState) -> dict:
+
+    # Executa o nó original
+    resultado = funcao(state)
+
+    # Atualiza a quantidade de nós executados
+    quantidade_atual = state.get("iteracoes", 0)
+
+    return {
+        **resultado,
+        "iteracoes": quantidade_atual + 1
+    }
+
+
+# Funções intermediárias para contabilizar cada nó
+
+def interpretar_com_contador(state: AgentState):
+    return executar_com_contador(interpretar_solicitacao, state)
+
+
+def localizar_com_contador(state: AgentState):
+    return executar_com_contador(localizar_empresa, state)
+
+
+def consultar_com_contador(state: AgentState):
+    return executar_com_contador(consultar_dados_assinatura, state)
+
+
+def adicionar_com_contador(state: AgentState):
+    return executar_com_contador(adicionar_creditos, state)
+
+
+# -----------------------------------------
 # CONSTRUÇÃO DO GRAFO
 # -----------------------------------------
 
@@ -96,10 +132,10 @@ builder = StateGraph(AgentState)
 
 
 # Registrar os nós
-builder.add_node("interpretar", interpretar_solicitacao)
-builder.add_node("localizar_empresa", localizar_empresa)
-builder.add_node("consultar_assinatura", consultar_dados_assinatura)
-builder.add_node("adicionar_creditos", adicionar_creditos)
+builder.add_node("interpretar", interpretar_com_contador)
+builder.add_node("localizar_empresa", localizar_com_contador)
+builder.add_node("consultar_assinatura", consultar_com_contador)
+builder.add_node("adicionar_creditos", adicionar_com_contador)
 
 
 # Início

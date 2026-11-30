@@ -102,11 +102,12 @@ def _request(
             "erro": "Tempo limite excedido ao consultar a API."
         }
 
-    except httpx.RequestError as erro:
+    except httpx.RequestError:
         return {
-            "sucesso": False,
-            "erro": f"Falha de comunicação com a API: {str(erro)}"
+        "sucesso": False,
+        "erro": "Falha de comunicação com a API SaaS. Verifique a disponibilidade do serviço."
         }
+
 
 
 # --------------------------------------------------

@@ -1,9 +1,9 @@
 
 from agent.state import AgentState
-from agent.llm import modelo_estruturado
-from agent.tools import buscar_empresa
-from agent.tools import consultar_assinatura as consultar_assinatura_api
+from agent.llm import interpretar_com_seguranca
 from agent.tools import buscar_empresa, incluir_creditos
+from agent.tools import consultar_assinatura as consultar_assinatura_api
+
 
 
 def interpretar_solicitacao(state: AgentState):
@@ -11,7 +11,8 @@ def interpretar_solicitacao(state: AgentState):
     mensagem = state["mensagem_usuario"]
 
     try:
-        solicitacao = modelo_estruturado.invoke(mensagem)
+        # Interpreta a mensagem utilizando o prompt de segurança
+        solicitacao = interpretar_com_seguranca(mensagem)
 
         # Solicitação fora do escopo
         if solicitacao.intencao == "fora_escopo":
@@ -27,6 +28,20 @@ def interpretar_solicitacao(state: AgentState):
 
         # Dados obrigatórios para inclusão de créditos
         if solicitacao.intencao == "adicionar_creditos":
+
+            # Validar nome da empresa
+            if not solicitacao.nome_empresa:
+                return {
+                    "erro": "Nome da empresa não informado.",
+                    "resposta_final": "Informe o nome da empresa."
+                }
+
+            # Verificar se a quantidade foi informada
+            if solicitacao.quantidade_creditos is None:
+                return {
+                    "erro": "Quantidade de créditos não informada.",
+                    "resposta_final": "Informe a quantidade de créditos."
+                }
 
             # Validar limite máximo
             if solicitacao.quantidade_creditos > 3000:
@@ -45,36 +60,23 @@ def interpretar_solicitacao(state: AgentState):
             # Validar quantidade maior que zero
             if solicitacao.quantidade_creditos <= 0:
                 return {
-                "intencao": solicitacao.intencao,
-                "nome_empresa": solicitacao.nome_empresa,
-                "quantidade_creditos": solicitacao.quantidade_creditos,
-                "motivo": solicitacao.motivo,
-                "erro": "Quantidade de créditos inválida.",
-                "resposta_final": (
-                "A quantidade de créditos deve ser maior que zero."
-                )
-                }
-                
-
-            # Validar nome da empresa
-            if not solicitacao.nome_empresa:
-                return {
-                    "erro": "Nome da empresa não informado.",
-                    "resposta_final": "Informe o nome da empresa."
-                }
-
-            # Validar quantidade
-            if not solicitacao.quantidade_creditos:
-                return {
-                    "erro": "Quantidade de créditos não informada.",
-                    "resposta_final": "Informe a quantidade de créditos."
+                    "intencao": solicitacao.intencao,
+                    "nome_empresa": solicitacao.nome_empresa,
+                    "quantidade_creditos": solicitacao.quantidade_creditos,
+                    "motivo": solicitacao.motivo,
+                    "erro": "Quantidade de créditos inválida.",
+                    "resposta_final": (
+                        "A quantidade de créditos deve ser maior que zero."
+                    )
                 }
 
             # Validar motivo
             if not solicitacao.motivo:
                 return {
                     "erro": "Motivo não informado.",
-                    "resposta_final": "Informe o motivo da inclusão dos créditos."
+                    "resposta_final": (
+                        "Informe o motivo da inclusão dos créditos."
+                    )
                 }
 
         # Dados identificados com sucesso
@@ -88,8 +90,11 @@ def interpretar_solicitacao(state: AgentState):
     except Exception as erro:
         return {
             "erro": str(erro),
-            "resposta_final": "Não foi possível interpretar a solicitação."
-        }  
+            "resposta_final": (
+                "Não foi possível interpretar a solicitação."
+            )
+        }
+
 def localizar_empresa(state: AgentState) -> dict:
     """
     Busca a empresa na API e identifica seu ID.
@@ -283,7 +288,9 @@ def consultar_dados_assinatura(state: AgentState) -> dict:
         resposta = "Assinatura validada com sucesso para inclusão de créditos."
 
     return {
-        "assinatura_id": assinatura["id"],
-        "dados_assinatura": assinatura,
-        "resposta_final": resposta
-    }
+    "assinatura_id": assinatura["id"],
+    "dados_assinatura": assinatura,
+    "status_assinatura": assinatura["status"],
+    "saldo_atual": assinatura["saldo_creditos_api"],
+    "resposta_final": resposta
+}
